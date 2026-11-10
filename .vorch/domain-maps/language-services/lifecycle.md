@@ -3,7 +3,10 @@
 ## Session and transport boundaries
 
 `language_support::sync_languages` removes disabled/changed configurations and
-starts wanted sessions. It skips loading tabs, opens a document at LSP version 1,
+uses the same current demand for executable discovery and server startup (see
+`language-services.md` -> Constraints & Gotchas). Completing discovery does not
+start a server after switching away or closing its last matching Document.
+It skips loading tabs, opens a document at LSP version 1,
 and transmits later revisions after a 160 ms edit delay unless forced. It advances
 the recorded revision/version only when the client accepts the command. A close
 is likewise removed from `opened` only after enqueueing succeeds.

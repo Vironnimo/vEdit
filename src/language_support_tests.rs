@@ -26,6 +26,29 @@ fn diagnostic() -> Diagnostic {
 #[test]
 fn language_discovery_is_deferred_and_restarted_projects_reject_old_results() {
     let mut app = rust_app();
+    let mut rust_tab = app.projects[0].tabs.remove(0);
+    let readme = app.projects[0].root.join("README.md");
+    app.projects[0]
+        .tabs
+        .push(EditorTab::new(Some(readme), "README.md".into()));
+    app.sync_languages(false);
+    assert!(app.projects[0].language_configs.is_empty());
+    assert!(app.projects[0].rust_language().server.is_none());
+
+    // Restored source tabs in an inactive Project must not trigger discovery.
+    app.projects
+        .push(Project::new(PathBuf::from("C:/vedit-active-project")));
+    app.active_project = 1;
+    app.projects[0].tabs.push(rust_tab);
+    app.sync_languages(false);
+    assert!(app.projects[0].language_configs.is_empty());
+    assert!(app.projects[0].rust_language().server.is_none());
+
+    app.active_project = 0;
+    app.projects[0].tabs[1].loading = true;
+    app.sync_languages(false);
+    assert!(app.projects[0].language_configs.is_empty());
+    app.projects[0].tabs[1].loading = false;
     let config = app
         .settings
         .language_servers
@@ -33,7 +56,7 @@ fn language_discovery_is_deferred_and_restarted_projects_reject_old_results() {
         .find(|config| config.language_id == "rust")
         .unwrap()
         .clone();
-    app.request_language_config(0, &config);
+    app.sync_languages(false);
     let key = language_settings::LanguageConfigKey {
         config: config.clone(),
         python_interpreter: String::new(),
@@ -52,6 +75,25 @@ fn language_discovery_is_deferred_and_restarted_projects_reject_old_results() {
             .unwrap()
             .is_ok()
     );
+    // A completed lookup is not permission to start after demand disappears.
+    app.active_project = 1;
+    app.sync_languages(false);
+    assert!(app.projects[0].rust_language().server.is_none());
+    app.active_project = 0;
+    rust_tab = app.projects[0].tabs.remove(1);
+    app.sync_languages(false);
+    assert!(app.projects[0].rust_language().server.is_none());
+
+    // An already running session keeps synchronizing across Project switches.
+    app.projects[0].tabs.push(rust_tab);
+    let (server, _events, _requests) = LanguageServer::test_channel_with_requests();
+    app.projects[0].rust_language_mut().server = Some(server);
+    app.projects[0].rust_language_mut().ready = true;
+    app.active_project = 1;
+    app.sync_languages(true);
+    let path = app.projects[0].tabs[1].path.as_ref().unwrap();
+    assert!(app.projects[0].rust_language().active());
+    assert_eq!(app.projects[0].rust_language().opened[path].1, 1);
     let old_instance = app.projects[0].instance_id;
     app.projects[0] = Project::new(app.projects[0].root.clone());
     let request = app.projects[0]

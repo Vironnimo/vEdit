@@ -49,9 +49,10 @@ these checks into a single global "latest result".
 
 ## Constraints & Gotchas
 
-- `Other files` has no project language sessions. Rust sessions are wanted for
-  detected Rust projects; other configured languages start for matching open
-  files. An unsupported or disabled language remains editable.
+- `Other files` has no project language sessions. New sessions start only for
+  matching loaded Documents in the active Project; Rust also requires a detected
+  Cargo manifest. Existing sessions keep synchronizing in inactive Projects.
+  An unsupported or disabled language remains editable.
 - A missing optional server capability is an unavailable feature, not a successful
   empty response or a server failure. `RequestFailed` with no error represents
   cancellation/staleness and must still settle pending UI state.

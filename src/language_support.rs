@@ -469,32 +469,34 @@ impl VEditApp {
             .projects
             .iter()
             .enumerate()
-            .filter(|(_, p)| !p.is_other_files())
+            .filter(|(index, project)| *index == self.active_project && !project.is_other_files())
             .flat_map(|(index, project)| {
                 self.settings
                     .language_servers
                     .iter()
                     .filter(|config| {
                         config.enabled
-                            && ((config.language_id == "rust" && project.rust_project)
-                                || (config.language_id != "rust"
-                                    && project.tabs.iter().any(|tab| {
-                                        tab.path.as_deref().is_some_and(|path| config.matches(path))
-                                    })))
+                            && (config.language_id != "rust" || project.rust_project)
+                            && project.tabs.iter().any(|tab| {
+                                !tab.loading
+                                    && tab.path.as_deref().is_some_and(|path| config.matches(path))
+                            })
                     })
                     .filter(|config| {
                         project
                             .languages
                             .get(&config.language_id)
-                            .is_none_or(|session| session.server.is_none())
+                            .is_none_or(|session| {
+                                session.server.is_none() || session.config != **config
+                            })
                     })
                     .map(move |config| (index, config.clone()))
             })
             .collect();
-        for (index, config) in wanted {
-            self.request_language_config(index, &config);
+        for (index, config) in &wanted {
+            self.request_language_config(*index, config);
         }
-        for project in &mut self.projects {
+        for (index, project) in self.projects.iter_mut().enumerate() {
             if project.is_other_files() {
                 continue;
             }
@@ -514,18 +516,7 @@ impl VEditApp {
                 project.clear_language_diagnostics(&id);
                 project.languages.remove(&id);
             }
-            for config in &self.settings.language_servers {
-                if !config.enabled {
-                    continue;
-                }
-                let wanted = (config.language_id == "rust" && project.rust_project)
-                    || (config.language_id != "rust"
-                        && project.tabs.iter().any(|tab| {
-                            tab.path.as_deref().is_some_and(|path| config.matches(path))
-                        }));
-                if !wanted {
-                    continue;
-                }
+            for (_, config) in wanted.iter().filter(|(owner, _)| *owner == index) {
                 let session = project
                     .languages
                     .entry(config.language_id.clone())
