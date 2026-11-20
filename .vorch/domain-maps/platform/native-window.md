@@ -14,17 +14,20 @@ hidden native state is applied. Maximized restoration otherwise briefly shows
 the window before eframe has created its graphics context; preserve the real
 maximized geometry so the first frame is painted at its final size.
 `cargo test --test startup_window -- --ignored --nocapture` checks the actual
-front-buffer pixels synchronously at the first Windows show notification and
-rejects uncloaked show requests before app construction, for normal and
-maximized startup. It uses private storage and closes its own window; it requires
-a Windows desktop and OpenGL. Keep this native check when upgrading eframe.
+front-buffer pixels synchronously at the first Windows show notification,
+rejects uncloaked show requests before app construction, and checks both native
+icon handles while the window is still hidden. It covers normal and maximized
+startup in private storage and requires a Windows desktop and OpenGL. Keep this
+native check when upgrading eframe.
 
 ## Ownership boundaries
 
 `src/main.rs::app_icon` decodes the embedded `assets/vedit.png` for the native
-window. The custom titlebar instead shows the transparent `assets/vedit-mark.png`
-beside vBot's wordmark (spaced Geist SemiBold capitals in `BRAND_COPPER`, led by a
-`BRAND_STEEL` initial) and caches its texture per egui context. Windows executable
+window. egui-winit passes it to both native icon slots, and winit sets them
+before registering the window with the taskbar. The custom titlebar shows the
+transparent `assets/vedit-mark.png` beside vBot's wordmark (spaced Geist SemiBold
+capitals in `BRAND_COPPER`, led by a `BRAND_STEEL` initial) and caches its
+texture per egui context. Windows executable
 resources use the matching `assets/vedit.ico`; asset provenance is recorded in
 `assets/README.md` and packaging belongs to `development.md`.
 

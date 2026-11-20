@@ -2114,6 +2114,11 @@ pub fn create_winit_window_attributes(
 
     if let Some(icon) = icon {
         let winit_icon = to_winit_icon(&icon);
+        #[cfg(target_os = "windows")]
+        {
+            use winit::platform::windows::WindowAttributesExtWindows as _;
+            window_attributes = window_attributes.with_taskbar_icon(winit_icon.clone());
+        }
         window_attributes = window_attributes.with_window_icon(winit_icon);
     }
 

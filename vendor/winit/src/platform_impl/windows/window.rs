@@ -1267,9 +1267,10 @@ impl InitData<'_> {
             unsafe { DeleteObject(region) };
         }
 
-        win.set_skip_taskbar(self.attributes.platform_specific.skip_taskbar);
-        win.set_window_icon(self.attributes.window_icon.clone());
         win.set_taskbar_icon(self.attributes.platform_specific.taskbar_icon.clone());
+        win.set_window_icon(self.attributes.window_icon.clone());
+        // Adding the window to the taskbar can make the shell query its icon immediately.
+        win.set_skip_taskbar(self.attributes.platform_specific.skip_taskbar);
 
         let attributes = self.attributes.clone();
 

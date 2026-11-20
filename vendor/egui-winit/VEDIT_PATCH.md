@@ -1,12 +1,20 @@
-# vEdit's clipboard input provenance patch
+# vEdit's clipboard input and Windows icon patches
 
 This is the crates.io source of `egui-winit 0.36.2`, already selected by vEdit's
-lockfile, with a small input translation patch. Its original source commit is
+lockfile. Its original source commit is
 `49682f8baa058bf49e011035cfbd6e825f88a5ef` (`crates/egui-winit`), recorded in
 `.cargo_vcs_info.json`; the published crate checksum is
 `98466000559d66ba4db786a30448b01483946add4188e7f10f522a27b4fb89cc`.
 `LICENSE-MIT` and `LICENSE-APACHE` are copied from that upstream commit.
 The root `[patch.crates-io]` selects this copy without upgrading dependencies.
+
+## Windows window icons
+
+Viewport creation passes the requested icon to both Windows icon slots in the
+winit attributes. winit installs both icons before registering the window with
+the taskbar. See `vendor/eframe/VEDIT_PATCH.md` for the startup regression.
+
+## Clipboard input provenance
 
 Upstream `State::on_keyboard_input` returns after emitting Copy, Cut or Paste,
 before emitting the originating Key. Paste with an empty or unavailable clipboard
@@ -49,7 +57,7 @@ a native desktop check remains necessary when replacing the input backend.
 
 `scripts/build-release.ps1` ships both licenses and this patch note under
 `licenses/egui-winit/`. The crate source and original normalized manifest remain
-in the repository; only the translator and new helper differ from upstream.
+in the repository.
 `Cargo.toml.orig` records the upstream workspace manifest for provenance.
 
 When upgrading egui/eframe, review clipboard event ordering and TextEdit's native
