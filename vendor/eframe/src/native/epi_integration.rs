@@ -23,6 +23,11 @@ pub fn viewport_builder(
 
     let mut viewport_builder = native_options.viewport.clone();
 
+    #[cfg(target_os = "windows")]
+    viewport_builder
+        .icon
+        .get_or_insert_with(|| Arc::new(load_default_egui_icon()));
+
     // On some Linux systems, a window size larger than the monitor causes crashes,
     // and on Windows the window does not appear at all.
     let clamp_size_to_monitor_size = viewport_builder.clamp_size_to_monitor_size.unwrap_or(true);
@@ -169,6 +174,7 @@ pub struct EpiIntegration {
     can_drag_window: bool,
     #[cfg(feature = "persistence")]
     persist_window: bool,
+    #[cfg(target_os = "macos")]
     app_icon_setter: super::app_icon::AppTitleIconSetter,
 }
 
@@ -177,7 +183,7 @@ impl EpiIntegration {
     pub fn new(
         egui_ctx: egui::Context,
         window: &Arc<winit::window::Window>,
-        app_name: &str,
+        #[cfg_attr(not(target_os = "macos"), allow(unused_variables))] app_name: &str,
         native_options: &crate::NativeOptions,
         storage: Option<Box<dyn epi::Storage>>,
         #[cfg(feature = "glow")] gl: Option<std::sync::Arc<glow::Context>>,
@@ -202,19 +208,20 @@ impl EpiIntegration {
             raw_window_handle: window.window_handle().map(|h| h.as_raw()),
         };
 
-        let icon = native_options
-            .viewport
-            .icon
-            .clone()
-            .unwrap_or_else(|| std::sync::Arc::new(load_default_egui_icon()));
-
+        #[cfg(target_os = "macos")]
         let app_icon_setter = super::app_icon::AppTitleIconSetter::new(
             native_options
                 .viewport
                 .title
                 .clone()
                 .unwrap_or_else(|| app_name.to_owned()),
-            Some(icon),
+            Some(
+                native_options
+                    .viewport
+                    .icon
+                    .clone()
+                    .unwrap_or_else(|| Arc::new(load_default_egui_icon())),
+            ),
         );
 
         Self {
@@ -226,6 +233,7 @@ impl EpiIntegration {
             can_drag_window: false,
             #[cfg(feature = "persistence")]
             persist_window: native_options.persist_window,
+            #[cfg(target_os = "macos")]
             app_icon_setter,
             beginning: Instant::now()
                 .checked_sub(web_time::Duration::from_secs_f64(egui_ctx.time()))
@@ -263,6 +271,7 @@ impl EpiIntegration {
     }
 
     pub fn pre_update(&mut self) {
+        #[cfg(target_os = "macos")]
         self.app_icon_setter.update();
     }
 
@@ -434,6 +443,7 @@ impl EpiIntegration {
     }
 }
 
+#[cfg(any(target_os = "windows", target_os = "macos"))]
 fn load_default_egui_icon() -> egui::IconData {
     profiling::function_scope!();
     #[expect(clippy::unwrap_used)]

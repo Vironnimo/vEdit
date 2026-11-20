@@ -1,3 +1,4 @@
+#[cfg(target_os = "macos")]
 mod app_icon;
 mod epi_integration;
 mod event_loop_context;

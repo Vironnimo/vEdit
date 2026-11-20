@@ -122,3 +122,10 @@ patch in `vendor/eframe/VEDIT_PATCH.md`; the two cover different startup stages.
 Remove this workaround only when the replacement backend prepares hidden native
 geometry without displaying the window and both startup cases pass the native
 regression.
+
+## Taskbar icon ordering
+
+During `WM_CREATE`, winit installs both requested icon handles before calling
+`ITaskbarList::AddTab`. This gives the shell the window's own icons on its first
+query. Keep this order when upgrading winit and run the native startup check
+documented in `vendor/eframe/VEDIT_PATCH.md`.

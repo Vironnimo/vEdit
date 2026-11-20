@@ -46,6 +46,7 @@ unsafe extern "system" {
     fn CallNextHookEx(hook: *mut c_void, code: i32, wparam: usize, lparam: isize) -> isize;
     fn UnhookWindowsHookEx(hook: *mut c_void) -> i32;
     fn GetWindowTextW(window: *mut c_void, text: *mut u16, length: i32) -> i32;
+    fn SendMessageW(window: *mut c_void, message: u32, wparam: usize, lparam: isize) -> isize;
 }
 
 #[link(name = "kernel32")]
@@ -208,6 +209,9 @@ fn check_first_frame(maximized: bool) {
     std::fs::create_dir_all(&fixture).unwrap();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
+            .with_icon(
+                eframe::icon_data::from_png_bytes(include_bytes!("../assets/vedit.png")).unwrap(),
+            )
             .with_inner_size([160.0, 120.0])
             .with_maximized(maximized)
             .with_decorations(false),
@@ -230,13 +234,23 @@ fn check_first_frame(maximized: bool) {
             };
             assert_eq!(cc.winit_window().unwrap().is_visible(), Some(false));
             assert_eq!(cc.winit_window().unwrap().is_maximized(), maximized);
+            let window = handle.hwnd.get() as *mut c_void;
+            const WM_GETICON: u32 = 0x007f;
+            const ICON_SMALL: usize = 0;
+            const ICON_BIG: usize = 1;
+            for (kind, name) in [(ICON_SMALL, "small"), (ICON_BIG, "large")] {
+                assert_ne!(
+                    unsafe { SendMessageW(window, WM_GETICON, kind, 0) },
+                    0,
+                    "the hidden startup window is missing its {name} icon"
+                );
+            }
             let state = probe.insert(Box::new(FirstShow {
                 gl: cc.gl.clone().expect("the fixture uses OpenGL"),
                 pixel: None,
                 error: glow::NO_ERROR,
                 cloaked: u32::MAX,
             }));
-            let window = handle.hwnd.get() as *mut c_void;
             assert_ne!(
                 unsafe {
                     SetWindowSubclass(
