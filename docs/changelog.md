@@ -3,6 +3,8 @@
 Historische Versionsnotizen aus der Benutzeranleitung. Die aktuelle Bedienung
 steht im [Benutzerhandbuch](handbuch.md).
 
+Version 0.6.7 startet einen Sprachserver erst, wenn im aktiven Project eine passende Datei geladen ist. Bereits laufende Sprachserver arbeiten beim Project-Wechsel weiter. Unter Windows erhält das Fenster sein vEdit-Icon bereits vor der Registrierung in der Taskleiste.
+
 Version 0.6.6 macht die Statusleiste per Rechtsklick konfigurierbar: Zehn Angaben lassen sich in den Gruppen **Editor**, **Document** und **Project** einzeln ein- und ausblenden. Die Auswahl bleibt nach Neustarts erhalten; **Restore defaults** setzt sie zurück. Fehlermeldungen und aktive Bedienhinweise bleiben erreichbar.
 
 Projekt-Terminals lassen sich zwischen Ausgabebereich und Editor-Panes verschieben und mit den Projekten weiterverwenden. Agent-Nachrichten haben eine eigene **Messages**-Seitenleiste mit gespeicherter Lesemarkierung. Vim ergänzt benannte Register, Makros, Replace, Surround, lokale und dateiübergreifende Marks sowie Sprünge zu Einfüge- und Änderungsstellen. Eine durchsuchbare Befehlsreferenz und optionale Fortsetzungshinweise helfen bei der Bedienung. Multicursor-Änderungen erhalten Marks und Navigationspositionen; IME-Eingaben erscheinen auch in Vim Insert korrekt.
