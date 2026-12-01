@@ -92,6 +92,7 @@ try {
         [System.IO.File]::WriteAllText((Join-Path $documentationDirectory $_.Name), $packagedDocument, [System.Text.UTF8Encoding]::new($false))
     }
     Copy-Item -LiteralPath (Join-Path $projectRoot 'AGENTS.md') -Destination $releaseDirectory -Force
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'LICENSE') -Destination $releaseDirectory -Force
     $fontLicenseDirectory = Join-Path $releaseDirectory 'assets/fonts'
     New-Item -ItemType Directory -Path $fontLicenseDirectory -Force | Out-Null
     foreach ($fontDocumentation in @('OFL.txt', 'OFL-Geist.txt', 'README.md')) {

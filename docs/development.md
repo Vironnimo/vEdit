@@ -201,8 +201,8 @@ Node and npm on PATH. It installs the pinned Python
 language server with `npm ci` when needed, and obtains the license for the bundled
 Node version if it is not cached. The bundle includes user/developer documentation,
 the repository vEdit skill, all Markdown documentation under `docs/`, visual
-references and third-party licenses. Repository maps and developer scripts remain
-source-checkout material.
+references, the project's MIT license at the package root and third-party
+licenses. Repository maps and developer scripts remain source-checkout material.
 
 The maintained [window backend patch](../vendor/winit/VEDIT_PATCH.md),
 [keyboard input patch](../vendor/egui-winit/VEDIT_PATCH.md) and
